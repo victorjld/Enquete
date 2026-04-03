@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enquete — Freezer do Condomínio Assuncion Gili</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0d1b2a;
+    --navy-mid: #1a2e44;
+    --navy-light: #243d58;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f5f0e8;
+    --cream-mid: #ede6d8;
+    --text: #1a1a1a;
+    --muted: #6b7280;
+    --white: #ffffff;
+    --green: #2e7d5e;
+    --green-light: #3ea07a;
+    --red: #b94040;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── HEADER ── */
+  header {
+    width: 100%;
+    background: var(--navy);
+    padding: 28px 24px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -55deg,
+      transparent,
+      transparent 40px,
+      rgba(201,168,76,.04) 40px,
+      rgba(201,168,76,.04) 80px
+    );
+  }
+  .header-tag {
+    display: inline-block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(201,168,76,.4);
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(24px, 5vw, 38px);
+    color: var(--white);
+    line-height: 1.15;
+    position: relative;
+  }
+  header h1 em {
+    color: var(--gold-light);
+    font-style: italic;
+  }
+  header p.subtitle {
+    color: rgba(245,240,232,.6);
+    font-size: 14px;
+    font-weight: 300;
+    margin-top: 8px;
+    position: relative;
+  }
+
+  /* ── COUNTDOWN ── */
+  .countdown-bar {
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  .countdown-card {
+    background: var(--navy-mid);
+    border: 1px solid rgba(201,168,76,.25);
+    border-radius: 0 0 16px 16px;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .countdown-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(201,168,76,.8);
+  }
+  .countdown-units {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .unit {
+    text-align: center;
+    min-width: 46px;
+  }
+  .unit-value {
+    display: block;
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--white);
+    line-height: 1;
+  }
+  .unit-label {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(245,240,232,.4);
+    margin-top: 2px;
+  }
+  .sep { color: rgba(245,240,232,.3); font-size: 20px; margin-top: -6px; }
+  .expired-badge {
+    display: none;
+    background: var(--red);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 6px 14px;
+    border-radius: 20px;
+  }
+
+  /* ── MAIN CARD ── */
+  main {
+    width: 100%;
+    max-width: 680px;
+    padding: 32px 20px 60px;
+  }
+
+  .step { display: none; }
+  .step.active { display: block; animation: fadeUp .4s ease both; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* STEP 1 — IDENTIFICAÇÃO */
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .section-desc {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .field-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  @media(max-width:480px){ .field-group { grid-template-columns: 1fr; } }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--navy-light);
+    margin-bottom: 6px;
+  }
+
+  select, input {
+    width: 100%;
+    background: var(--white);
+    border: 1.5px solid var(--cream-mid);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+  select:focus, input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,.15); }
+
+  .select-wrap { position: relative; }
+
+  .btn-primary {
+    width: 100%;
+    margin-top: 20px;
+    background: var(--navy);
+    color: var(--white);
+    border: none;
+    border-radius: 12px;
+    padding: 15px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(201,168,76,.12);
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .btn-primary:hover::after { opacity: 1; }
+  .btn-primary:active { transform: scale(.99); }
+  .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* STEP 2 — ESCOLHA */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 24px 0;
+  }
+  @media(max-width:480px){ .options-grid { grid-template-columns: 1fr; } }
+
+  .option-card {
+    border: 2px solid var(--cream-mid);
+    border-radius: 16px;
+    padding: 24px 20px 20px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--white);
+    transition: border-color .2s, box-shadow .2s, transform .15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .option-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 4px 20px rgba(201,168,76,.15);
+    transform: translateY(-2px);
+  }
+  .option-card.selected {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, #fffdf5 0%, #fff8e6 100%);
+    box-shadow: 0 6px 24px rgba(201,168,76,.2);
+  }
+  .option-card.selected::before {
+    content: '✓';
+    position: absolute;
+    top: 10px; right: 14px;
+    width: 22px; height: 22px;
+    background: var(--gold);
+    color: white;
+    border-radius: 50%;
+    font-size: 12px;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 22px;
+    font-weight: 700;
+  }
+
+  .freezer-icon {
+    font-size: 52px;
+    display: block;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.1));
+  }
+  .option-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .option-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .back-btn {
+    background: none;
+    border: 1.5px solid var(--cream-mid);
+    border-radius: 10px;
+    padding: 11px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color .2s, color .2s;
+    margin-top: 10px;
+    width: 100%;
+  }
+  .back-btn:hover { border-color: var(--navy-light); color: var(--navy); }
+
+  /* STEP 3 — CONFIRMAÇÃO */
+  .confirm-box {
+    background: var(--white);
+    border: 1.5px solid var(--cream-mid);
+    border-radius: 16px;
+    padding: 24px;
+    margin: 20px 0;
+  }
+  .confirm-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--cream-mid);
+    font-size: 14px;
+  }
+  .confirm-row:last-child { border-bottom: none; }
+  .confirm-key { color: var(--muted); font-weight: 400; }
+  .confirm-val { font-weight: 600; color: var(--navy); }
+  .confirm-choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 16px;
+  }
+
+  .warning-box {
+    background: #fff8e6;
+    border: 1px solid rgba(201,168,76,.4);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #7a5c10;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+  .warning-box span:first-child { flex-shrink: 0; }
+
+  /* STEP 4 — SUCESSO */
+  .success-wrap {
+    text-align: center;
+    padding: 40px 0;
+  }
+  .success-icon {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--green), var(--green-light));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 24px;
+    box-shadow: 0 8px 24px rgba(46,125,94,.25);
+  }
+  .success-wrap h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--navy);
+    margin-bottom: 10px;
+  }
+  .success-wrap p {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 380px;
+    margin: 0 auto 32px;
+  }
+  .receipt-card {
+    background: var(--white);
+    border: 1.5px solid var(--cream-mid);
+    border-radius: 14px;
+    padding: 20px 24px;
+    text-align: left;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+  .receipt-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .receipt-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--cream-mid);
+  }
+  .receipt-row:last-child { border-bottom: none; }
+  .receipt-key { color: var(--muted); }
+  .receipt-val { font-weight: 600; color: var(--navy); }
+
+  /* STEP — BLOQUEADO */
+  .blocked-wrap {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .blocked-icon {
+    font-size: 52px; margin-bottom: 16px;
+  }
+  .blocked-wrap h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: var(--navy);
+    margin-bottom: 10px;
+  }
+  .blocked-wrap p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* RESULTS PANEL (síndico link) */
+  .results-toggle {
+    text-align: center;
+    margin-top: 32px;
+  }
+  .results-toggle button {
+    background: none;
+    border: none;
+    font-size: 12px;
+    color: rgba(13,27,42,.3);
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .results-panel {
+    display: none;
+    margin-top: 24px;
+    background: var(--navy);
+    border-radius: 16px;
+    padding: 24px;
+    color: var(--white);
+  }
+  .results-panel.open { display: block; animation: fadeUp .3s ease both; }
+  .results-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+  }
+  .results-title { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--gold-light); }
+  .results-sub { font-size: 12px; color: rgba(245,240,232,.5); }
+  .bar-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .bar-track { background: rgba(255,255,255,.1); border-radius: 20px; height: 10px; margin-bottom: 16px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 20px; background: var(--gold); transition: width .6s ease; }
+  .bar-fill.horiz { background: #6ecce8; }
+  .total-note { font-size: 12px; color: rgba(245,240,232,.4); text-align: right; margin-top: 4px; }
+
+  .error-msg {
+    font-size: 13px;
+    color: var(--red);
+    margin-top: 8px;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+
+  .freezer-photo {
+    width: 100%;
+    max-height: 140px;
+    object-fit: contain;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    pointer-events: none;
+  }
+  .option-note {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+    font-style: italic;
+    letter-spacing: 0.2px;
+  }
+  /* remove freezer-icon if still present */
+  /* divider */
+  .divider {
+    border: none;
+    border-top: 1.5px solid var(--cream-mid);
+    margin: 28px 0;
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: rgba(13,27,42,.25);
+    letter-spacing: .5px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">Enquete Condominial</div>
+  <h1>Escolha do <em>Freezer</em> para Salão de Festas</h1>
+  <p class="subtitle">Participe e ajude a decidir o melhor modelo para o nosso condomínio</p>
+</header>
+
+<div class="countdown-bar">
+  <div class="countdown-card">
+    <span class="countdown-label">⏳ Encerra em</span>
+    <div class="countdown-units">
+      <div class="unit"><span class="unit-value" id="cd-days">--</span><span class="unit-label">Dias</span></div>
+      <span class="sep">:</span>
+      <div class="unit"><span class="unit-value" id="cd-hours">--</span><span class="unit-label">Horas</span></div>
+      <span class="sep">:</span>
+      <div class="unit"><span class="unit-value" id="cd-mins">--</span><span class="unit-label">Min</span></div>
+      <span class="sep">:</span>
+      <div class="unit"><span class="unit-value" id="cd-secs">--</span><span class="unit-label">Seg</span></div>
+    </div>
+    <span class="expired-badge" id="expired-badge">ENCERRADA</span>
+  </div>
+</div>
+
+<main>
+
+  <!-- STEP 1: Identificação -->
+  <div class="step active" id="step1">
+    <h2 class="section-title">Identificação do Apartamento</h2>
+    <p class="section-desc">Selecione o seu andar e apartamento. Cada unidade pode votar apenas uma vez.</p>
+    <div class="field-group">
+      <div>
+        <label for="andar">Andar</label>
+        <div class="select-wrap">
+          <select id="andar" onchange="updateApts()">
+            <option value="">Selecione…</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label for="apt">Apartamento</label>
+        <div class="select-wrap">
+          <select id="apt" disabled>
+            <option value="">Selecione…</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div>
+      <label for="nome">Seu nome <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(opcional)</span></label>
+      <input type="text" id="nome" placeholder="Ex.: João Silva">
+    </div>
+    <p class="error-msg" id="err1">Por favor, selecione o andar e o apartamento.</p>
+    <button class="btn-primary" onclick="goStep2()">Continuar →</button>
+  </div>
+
+  <!-- STEP 2: Escolha -->
+  <div class="step" id="step2">
+    <h2 class="section-title">Qual modelo você prefere?</h2>
+    <p class="section-desc">Toque em um dos modelos abaixo para fazer sua escolha.</p>
+    <div class="options-grid">
+      <div class="option-card" id="card-vertical" onclick="selectOption('vertical')">
+        <img class="freezer-photo" src="data:image/jpeg;base64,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" alt="Freezer Vertical">
+        <div class="option-name">Vertical</div>
+        <div class="option-desc">Torre com porta frontal. Ocupa menos espaço no chão e facilita o acesso.</div>
+        <div class="option-note">* Imagem meramente ilustrativa</div>
+      </div>
+      <div class="option-card" id="card-horizontal" onclick="selectOption('horizontal')">
+        <img class="freezer-photo" src="data:image/jpeg;base64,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" alt="Freezer Horizontal">
+        <div class="option-name">Horizontal</div>
+        <div class="option-desc">Modelo baú. Maior capacidade de armazenamento e maior eficiência energética.</div>
+        <div class="option-note">* Imagem meramente ilustrativa</div>
+      </div>
+    </div>
+    <p class="error-msg" id="err2">Selecione uma opção antes de continuar.</p>
+    <button class="btn-primary" onclick="goStep3()">Revisar voto →</button>
+    <button class="back-btn" onclick="goTo(1)">← Voltar</button>
+  </div>
+
+  <!-- STEP 3: Confirmação -->
+  <div class="step" id="step3">
+    <h2 class="section-title">Confirme seu voto</h2>
+    <p class="section-desc">Verifique as informações antes de confirmar. <strong>Não será possível alterar após o envio.</strong></p>
+    <div class="confirm-box">
+      <div class="confirm-row">
+        <span class="confirm-key">Apartamento</span>
+        <span class="confirm-val" id="conf-apt">—</span>
+      </div>
+      <div class="confirm-row">
+        <span class="confirm-key">Votante</span>
+        <span class="confirm-val" id="conf-nome">Não informado</span>
+      </div>
+      <div class="confirm-row">
+        <span class="confirm-key">Escolha</span>
+        <span class="confirm-choice" id="conf-choice">—</span>
+      </div>
+    </div>
+    <div class="warning-box">
+      <span>⚠️</span>
+      <span>Cada apartamento tem direito a <strong>um único voto</strong>. Esta ação não pode ser desfeita.</span>
+    </div>
+    <button class="btn-primary" onclick="submitVote()">✓ Confirmar voto</button>
+    <button class="back-btn" onclick="goTo(2)">← Alterar escolha</button>
+  </div>
+
+  <!-- STEP 4: Sucesso -->
+  <div class="step" id="step4">
+    <div class="success-wrap">
+      <div class="success-icon">✓</div>
+      <h2>Voto registrado!</h2>
+      <p>Obrigado pela participação. Seu voto foi computado com sucesso e contribui para a decisão coletiva do condomínio.</p>
+      <div class="receipt-card">
+        <div class="receipt-title">🧾 Comprovante de voto</div>
+        <div class="receipt-row"><span class="receipt-key">Apartamento</span><span class="receipt-val" id="rcpt-apt">—</span></div>
+        <div class="receipt-row"><span class="receipt-key">Opção votada</span><span class="receipt-val" id="rcpt-choice">—</span></div>
+        <div class="receipt-row"><span class="receipt-key">Data/hora</span><span class="receipt-val" id="rcpt-time">—</span></div>
+        <div class="receipt-row"><span class="receipt-key">Participação</span><span class="receipt-val" id="rcpt-pct">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP — Bloqueado (já votou) -->
+  <div class="step" id="step-blocked">
+    <div class="blocked-wrap">
+      <div class="blocked-icon">🔒</div>
+      <h2>Voto já registrado</h2>
+      <p>O apartamento <strong id="blocked-apt"></strong> já participou desta enquete.<br>Cada unidade tem direito a apenas um voto.</p>
+    </div>
+  </div>
+
+  <!-- STEP — Expirado -->
+  <div class="step" id="step-expired">
+    <div class="blocked-wrap">
+      <div class="blocked-icon">⏰</div>
+      <h2>Enquete encerrada</h2>
+      <p>O prazo de votação expirou. Obrigado a todos os moradores que participaram!</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <div class="results-toggle">
+    <button onclick="toggleResults()">ver resultados parciais</button>
+  </div>
+  <div class="results-panel" id="results-panel">
+    <div class="results-header">
+      <span class="results-title">Resultados parciais</span>
+      <span class="results-sub" id="total-votes-label">0 de 68 votos</span>
+    </div>
+    <div class="bar-label"><span>🧊 Vertical</span><span id="pct-v">0%</span></div>
+    <div class="bar-track"><div class="bar-fill" id="bar-v" style="width:0%"></div></div>
+    <div class="bar-label"><span>📦 Horizontal</span><span id="pct-h">0%</span></div>
+    <div class="bar-track"><div class="bar-fill horiz" id="bar-h" style="width:0%"></div></div>
+    <div class="total-note" id="total-abs">Vertical: 0 · Horizontal: 0</div>
+  </div>
+
+</main>
+
+<footer>Condomínio — Enquete interna · Apenas moradores</footer>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────
+const TOTAL_APTS    = 68;
+const FLOORS        = 17;
+const APTS_PER_FLOOR = 4;
+const SCRIPT_URL    = 'https://script.google.com/macros/s/AKfycbwm_mRTTXaBOYn5kqtNQOiS0cTvsRNAymqhl2-xysUcx3HOvGzdqCF3xHoMjJhHfPhrtg/exec';
+const DEADLINE_KEY  = 'freezer_poll_deadline';
+const VOTED_KEY     = 'freezer_voted_apt'; // guarda apt já votado neste dispositivo
+
+// ─── DEADLINE (fixo: 5 dias a partir do 1º acesso) ────
+function getDeadline() {
+  let d = localStorage.getItem(DEADLINE_KEY);
+  if (!d) {
+    const date = new Date();
+    date.setDate(date.getDate() + 5);
+    d = date.toISOString();
+    localStorage.setItem(DEADLINE_KEY, d);
+  }
+  return new Date(d);
+}
+const DEADLINE = getDeadline();
+function isExpired() { return new Date() > DEADLINE; }
+
+// ─── COUNTDOWN ────────────────────────────────────────
+function updateCountdown() {
+  const diff = DEADLINE - new Date();
+  if (diff <= 0) {
+    ['cd-days','cd-hours','cd-mins','cd-secs'].forEach(id =>
+      document.getElementById(id).textContent = '00');
+    document.querySelector('.countdown-units').style.display = 'none';
+    document.getElementById('expired-badge').style.display = 'inline-block';
+    return;
+  }
+  const days  = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins  = Math.floor((diff % 3600000)  / 60000);
+  const secs  = Math.floor((diff % 60000)    / 1000);
+  document.getElementById('cd-days').textContent  = String(days).padStart(2,'0');
+  document.getElementById('cd-hours').textContent = String(hours).padStart(2,'0');
+  document.getElementById('cd-mins').textContent  = String(mins).padStart(2,'0');
+  document.getElementById('cd-secs').textContent  = String(secs).padStart(2,'0');
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
+// ─── APT LABELS ───────────────────────────────────────
+function aptLabel(floor, pos) {
+  return String(floor).padStart(2,'0') + String(pos + 1).padStart(2,'0');
+}
+
+// ─── POPULATE SELECTS ─────────────────────────────────
+const andarSel = document.getElementById('andar');
+const aptSel   = document.getElementById('apt');
+
+for (let f = 1; f <= FLOORS; f++) {
+  const o = document.createElement('option');
+  o.value = f;
+  o.textContent = f + 'º Andar';
+  andarSel.appendChild(o);
+}
+
+function updateApts() {
+  const floor = parseInt(andarSel.value);
+  aptSel.innerHTML = '<option value="">Selecione…</option>';
+  if (!floor) { aptSel.disabled = true; return; }
+  for (let i = 0; i < APTS_PER_FLOOR; i++) {
+    const o = document.createElement('option');
+    const label = aptLabel(floor, i);
+    o.value = label;
+    o.textContent = 'Apt ' + label;
+    aptSel.appendChild(o);
+  }
+  aptSel.disabled = false;
+}
+
+// ─── STATE ────────────────────────────────────────────
+let selectedOption = null;
+let sheetData = null; // cache dos dados do Sheets
+
+function selectOption(opt) {
+  selectedOption = opt;
+  document.getElementById('card-vertical').classList.toggle('selected', opt === 'vertical');
+  document.getElementById('card-horizontal').classList.toggle('selected', opt === 'horizontal');
+  document.getElementById('err2').classList.remove('show');
+}
+
+// ─── NAVIGATION ───────────────────────────────────────
+function showStep(id) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function goTo(n) { showStep('step' + n); }
+
+// ─── SHEETS API ───────────────────────────────────────
+async function fetchSheetData() {
+  const res = await fetch(SCRIPT_URL);
+  return await res.json(); // { vertical, horizontal, votados: [], total }
+}
+
+async function postVote(payload) {
+  const res = await fetch(SCRIPT_URL, {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+  return await res.json(); // { status: 'ok' | 'duplicate' | 'expired' }
+}
+
+// ─── STEP 1 → 2: Verificar no Sheets se já votou ─────
+async function goStep2() {
+  if (isExpired()) { showStep('step-expired'); return; }
+  const floor = andarSel.value;
+  const apt   = aptSel.value;
+  if (!floor || !apt) { document.getElementById('err1').classList.add('show'); return; }
+  document.getElementById('err1').classList.remove('show');
+
+  // Verificação rápida local (mesmo dispositivo)
+  const votedLocally = localStorage.getItem(VOTED_KEY);
+  if (votedLocally === apt) {
+    document.getElementById('blocked-apt').textContent = 'Apt ' + apt;
+    showStep('step-blocked'); return;
+  }
+
+  // Verificação no Sheets (cobre outros dispositivos)
+  const btn = document.querySelector('#step1 .btn-primary');
+  btn.disabled = true;
+  btn.textContent = 'Verificando…';
+  try {
+    sheetData = await fetchSheetData();
+    if (sheetData.votados && sheetData.votados.includes(apt)) {
+      document.getElementById('blocked-apt').textContent = 'Apt ' + apt;
+      showStep('step-blocked'); return;
+    }
+    showStep('step2');
+  } catch(e) {
+    // Se falhar a consulta, deixa prosseguir (o POST vai rejeitar duplicata)
+    showStep('step2');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Continuar →';
+  }
+}
+
+// ─── STEP 2 → 3 ───────────────────────────────────────
+function goStep3() {
+  if (!selectedOption) { document.getElementById('err2').classList.add('show'); return; }
+  document.getElementById('err2').classList.remove('show');
+  const apt  = aptSel.value;
+  const nome = document.getElementById('nome').value.trim() || 'Não informado';
+  document.getElementById('conf-apt').textContent  = 'Apt ' + apt;
+  document.getElementById('conf-nome').textContent = nome;
+  document.getElementById('conf-choice').innerHTML =
+    selectedOption === 'vertical'
+      ? '🧊 <span>Freezer Vertical</span>'
+      : '📦 <span>Freezer Horizontal</span>';
+  showStep('step3');
+}
+
+// ─── SUBMIT ───────────────────────────────────────────
+async function submitVote() {
+  if (isExpired()) { showStep('step-expired'); return; }
+
+  const apt  = aptSel.value;
+  const nome = document.getElementById('nome').value.trim() || 'Não informado';
+  const btn  = document.querySelector('#step3 .btn-primary');
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Enviando…';
+
+  try {
+    const result = await postVote({
+      apartamento: apt,
+      nome,
+      escolha: selectedOption === 'vertical' ? 'Vertical' : 'Horizontal'
+    });
+
+    if (result.status === 'duplicate') {
+      document.getElementById('blocked-apt').textContent = 'Apt ' + apt;
+      showStep('step-blocked'); return;
+    }
+
+    // Salva localmente para bloqueio rápido no mesmo dispositivo
+    localStorage.setItem(VOTED_KEY, apt);
+
+    // Busca dados atualizados para o comprovante
+    let total = (sheetData ? sheetData.total : 0) + 1;
+    try {
+      sheetData = await fetchSheetData();
+      total = sheetData.total;
+    } catch(e) {}
+
+    const pct = Math.round(total / TOTAL_APTS * 100);
+    const now = new Date().toLocaleString('pt-BR', { dateStyle:'short', timeStyle:'short' });
+
+    document.getElementById('rcpt-apt').textContent    = 'Apt ' + apt;
+    document.getElementById('rcpt-choice').textContent = selectedOption === 'vertical' ? '🧊 Vertical' : '📦 Horizontal';
+    document.getElementById('rcpt-time').textContent   = now;
+    document.getElementById('rcpt-pct').textContent    = total + ' de ' + TOTAL_APTS + ' (' + pct + '%)';
+
+    showStep('step4');
+    updateResultsPanel();
+
+  } catch(e) {
+    btn.textContent = '✓ Confirmar voto';
+    btn.disabled = false;
+    alert('Erro ao registrar o voto. Verifique sua conexão e tente novamente.');
+  }
+}
+
+// ─── RESULTS ──────────────────────────────────────────
+async function updateResultsPanel() {
+  document.getElementById('total-votes-label').textContent = 'carregando…';
+  try {
+    sheetData = await fetchSheetData();
+    const { vertical: v, horizontal: h, total } = sheetData;
+    const pv = total ? Math.round(v / total * 100) : 0;
+    const ph = total ? Math.round(h / total * 100) : 0;
+
+    document.getElementById('total-votes-label').textContent = total + ' de ' + TOTAL_APTS + ' votos';
+    document.getElementById('pct-v').textContent = pv + '%';
+    document.getElementById('pct-h').textContent = ph + '%';
+    document.getElementById('bar-v').style.width = pv + '%';
+    document.getElementById('bar-h').style.width = ph + '%';
+    document.getElementById('total-abs').textContent = 'Vertical: ' + v + ' · Horizontal: ' + h;
+  } catch(e) {
+    document.getElementById('total-votes-label').textContent = 'erro ao carregar';
+  }
+}
+
+function toggleResults() {
+  const panel = document.getElementById('results-panel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) updateResultsPanel();
+}
+
+// ─── INIT ─────────────────────────────────────────────
+if (isExpired()) showStep('step-expired');
+</script>
+</body>
+</html>
